@@ -19,7 +19,7 @@ use crate::{
     git::repository::GitRepository,
     loading,
 };
-use anyhow::anyhow;
+use anyhow::{Context, anyhow};
 use clap::{
     Parser, Subcommand,
     builder::{Styles, styling::AnsiColor},
@@ -113,7 +113,6 @@ mod tests {
         assert_eq!(ov.value, "acc=ount");
     }
 
-    use anyhow::Context;
     use tari_ootle_publish_lib::walletd_client::error::WalletDaemonClientError;
 
     fn unauthorized_error() -> anyhow::Error {
@@ -169,6 +168,28 @@ mod tests {
         let msg = format!("{augmented:#}");
         assert_eq!(msg, "some unrelated failure");
         assert!(!msg.contains("API key"));
+    }
+
+    #[tokio::test]
+    async fn invalid_existing_cli_config_is_not_overwritten() {
+        let tmp = tempfile::tempdir().unwrap();
+        let cfg_path = tmp.path().join("tari.config.toml");
+        let original = "unknown-top-level-key = true\n";
+        std::fs::write(&cfg_path, original).unwrap();
+
+        let cli = Cli {
+            skill: false,
+            args: CommonArguments {
+                base_dir: tmp.path().join("data"),
+                config_file_path: cfg_path.clone(),
+                config_overrides: Vec::new(),
+                network: None,
+                api_key: None,
+            },
+            command: None,
+        };
+        assert!(cli.init_base_dir_and_config().await.is_err());
+        assert_eq!(std::fs::read_to_string(&cfg_path).unwrap(), original);
     }
 }
 
@@ -358,15 +379,12 @@ impl Cli {
             cfg.write_to_file(path).await?;
             cfg
         } else {
-            match Config::open(path).await {
-                Ok(cfg) => cfg,
-                Err(error) => {
-                    println!("Failed to open config file: {error:?}, creating default...");
-                    let cfg = Config::default();
-                    cfg.write_to_file(path).await?;
-                    cfg
-                },
-            }
+            Config::open(path).await.with_context(|| {
+                format!(
+                    "Failed to parse CLI config at {} (fix or remove the file to regenerate defaults)",
+                    path.display()
+                )
+            })?
         };
 
         // apply config overrides
