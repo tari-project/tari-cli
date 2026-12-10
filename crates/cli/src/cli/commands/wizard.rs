@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 use anyhow::Context;
 use dialoguer::{Confirm, Input};
 
-use crate::cli::commands::config::resolve_config_path;
 use crate::cli::commands::template::init_metadata;
 use crate::project::CONFIG_FILE_NAME;
 
@@ -91,8 +90,8 @@ async fn step_template_crate(cwd: &Path) -> anyhow::Result<PathBuf> {
     Ok(cwd.join(&name))
 }
 
-async fn step_project_config(_crate_dir: &PathBuf) -> anyhow::Result<()> {
-    let config_path = resolve_config_path()?;
+async fn step_project_config(crate_dir: &Path) -> anyhow::Result<()> {
+    let config_path = crate_dir.join(CONFIG_FILE_NAME);
 
     if config_path.exists() {
         println!("✅ Config found at {}", config_path.display());

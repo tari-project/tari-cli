@@ -90,17 +90,27 @@ pub async fn build_template(crate_dir: &Path, optimize: bool) -> anyhow::Result<
     }
 
     let manifest = Manifest::from_path(&cargo_path)?;
+    let explicit_lib_name = manifest.lib.as_ref().and_then(|lib| lib.name.clone());
     let crate_name = manifest
         .package
         .ok_or_else(|| anyhow!("No [package] section in {}", cargo_path.display()))?
         .name;
+    let artifact_name = resolve_wasm_artifact_name(&crate_name, explicit_lib_name.as_deref());
 
     let template_bin = loading!(
         format!("Building WASM template project **{}**", crate_name),
-        build_project(crate_dir, &crate_name, optimize).await
+        build_project(crate_dir, &artifact_name, optimize).await
     )?;
 
     Ok(template_bin)
+}
+
+fn resolve_wasm_artifact_name(package_name: &str, lib_name: Option<&str>) -> String {
+    lib_name
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(package_name)
+        .replace('-', "_")
 }
 
 /// `tari publish` delegates to `tari template publish` — they behave identically.
@@ -315,6 +325,16 @@ mod metadata_cbor_tests {
         let tmp = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(tmp.path().join("other/hash/out")).unwrap();
         assert_eq!(newest_metadata_cbor(tmp.path()).unwrap(), None);
+    }
+
+    #[test]
+    fn wasm_artifact_name_prefers_explicit_lib_name() {
+        assert_eq!(resolve_wasm_artifact_name("tari-my-token", None), "tari_my_token");
+        assert_eq!(resolve_wasm_artifact_name("tari-my-token", Some("")), "tari_my_token");
+        assert_eq!(
+            resolve_wasm_artifact_name("tari-my-token", Some("custom-token")),
+            "custom_token"
+        );
     }
 }
 

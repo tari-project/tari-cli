@@ -24,6 +24,7 @@ use url::Url;
 /// Default retry settings: 6 attempts, 10s initial backoff (10, 20, 40, 80, 160s ≈ ~5 min total).
 const DEFAULT_MAX_RETRIES: u32 = 6;
 const DEFAULT_INITIAL_BACKOFF_SECS: u64 = 10;
+const MAX_BACKOFF_SECS: u64 = 160;
 
 #[derive(Clone, Parser, Debug)]
 pub struct PublishMetadataArgs {
@@ -216,7 +217,7 @@ pub async fn publish_metadata_to_server(
                 backoff.as_secs()
             );
             tokio::time::sleep(backoff).await;
-            backoff *= 2;
+            backoff = backoff.saturating_mul(2).min(Duration::from_secs(MAX_BACKOFF_SECS));
             continue;
         }
 
@@ -265,7 +266,7 @@ pub async fn publish_metadata_signed(
                 backoff.as_secs()
             );
             tokio::time::sleep(backoff).await;
-            backoff *= 2;
+            backoff = backoff.saturating_mul(2).min(Duration::from_secs(MAX_BACKOFF_SECS));
             continue;
         }
 
