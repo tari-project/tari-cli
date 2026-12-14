@@ -15,10 +15,10 @@ use std::process::Stdio;
 use anyhow::{Context, anyhow};
 use clap::Parser;
 use tokio::fs;
-use tokio::process::Command;
 use toml_edit::{Array, DocumentMut, Item, Table, Value, value};
 
 use crate::cli::commands::lint::byte_vec::check_byte_vecs;
+use crate::cli::commands::publish::cargo_command;
 use crate::cli::commands::template::init_metadata;
 
 mod byte_vec;
@@ -309,7 +309,7 @@ fn display_path(path: &Path) -> String {
 }
 
 async fn workspace_root(dir: &Path) -> anyhow::Result<PathBuf> {
-    let output = Command::new("cargo")
+    let output = cargo_command()
         .args(["metadata", "--format-version=1", "--no-deps"])
         .current_dir(dir)
         .stdout(Stdio::piped())
@@ -495,7 +495,7 @@ async fn run_clippy(manifest_path: &Path, fix: bool) -> anyhow::Result<Vec<Findi
         println!("▶ Running `cargo clippy --target {WASM_TARGET}`\n");
     }
 
-    let mut cmd = Command::new("cargo");
+    let mut cmd = cargo_command();
     cmd.arg("clippy")
         .arg("--manifest-path")
         .arg(manifest_path)
