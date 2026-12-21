@@ -1,0 +1,16 @@
+# Copyright 2026 The Tari Project
+# SPDX-License-Identifier: BSD-3-Clause
+
+# Configuration for `cargo audit` and `.github/workflows/audit.yml` (`rustsec/audit-check`).
+# Only unmaintained transitive dependencies with no patched upstream release and no direct
+# workspace usage are listed here; remove entries once upstream dependencies migrate off them.
+
+[advisories]
+ignore = [
+    # `humantime` 2.4.0 is flagged unmaintained (`RUSTSEC-2026-0542`) with no patched release
+    # and no security vulnerability. `tari-cli` does not depend on `humantime` directly; the sole
+    # remaining path is transitive via `log4rs 1.4.0 -> tari_common 6.3.0-pre.2 -> tari_common_types
+    # -> {tari_consensus_types, tari_ootle_storage, tari_ootle_wallet_sdk}`.
+    # Remove once `log4rs` / `tari_common` migrate off `humantime`.
+    "RUSTSEC-2026-0542",
+]
