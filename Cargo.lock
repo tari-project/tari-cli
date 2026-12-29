@@ -1348,7 +1348,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c54e03a951783e8b327515db3f2a2fd0e3bed362a96b066f341ce66ed49b4ead"
 dependencies = [
  "data-encoding",
- "syn 3.0.10",
+ "syn 1.0.109",
 ]
 
 [[package]]
@@ -2297,7 +2297,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7518b930f6aeb75e871d32ce873c2ae46e35cef19b5a0b039d4337f651d897cd"
 dependencies = [
  "bstr",
- "hashbrown 0.17.1",
+ "hashbrown 0.16.1",
 ]
 
 [[package]]
@@ -5768,7 +5768,7 @@ checksum = "55937e1799185b12863d447f42597ed69d9928686b8d88a1df17376a097d8369"
 
 [[package]]
 name = "tari-ootle-cli"
-version = "0.38.0"
+version = "0.39.0"
 dependencies = [
  "anyhow",
  "cargo-generate",
@@ -5898,9 +5898,9 @@ dependencies = [
 
 [[package]]
 name = "tari_consensus_types"
-version = "0.57.0"
+version = "0.58.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "356485940055267b00e5e219c584587b6879c0b3c0aadcad072e3a655f066382"
+checksum = "4e7dd40f503f63c871bdf145023b36e34ee3daac72932a1ae1d706ccfab6b884"
 dependencies = [
  "borsh",
  "minicbor",
@@ -5940,9 +5940,9 @@ dependencies = [
 
 [[package]]
 name = "tari_engine_types"
-version = "0.57.0"
+version = "0.58.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "112879d2299f5fbe99b5423e8a65385f8bcb7cfcdd3b3e092a0940b81c4f3beb"
+checksum = "5f2678f2a60836a1e7eac2bacaf6cff317f97a915c90a0c4fd29b5bcf5a94c8e"
 dependencies = [
  "blake2 0.10.6",
  "borsh",
@@ -5991,9 +5991,9 @@ dependencies = [
 
 [[package]]
 name = "tari_indexer_client"
-version = "0.58.0"
+version = "0.59.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "186c04786723c62f93c11fe6a3937aceaf19e10de04a219370b9747bcf6d6b0e"
+checksum = "7b36b8699d5805fe92a9386a7e3e5c1f16138753f03a29ff867ba86b84375715"
 dependencies = [
  "anyhow",
  "bounded-vec",
@@ -6055,9 +6055,9 @@ dependencies = [
 
 [[package]]
 name = "tari_ootle_address"
-version = "0.18.2"
+version = "0.18.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b1ada83abf2c20e7d39768beee4b3efb9109c0f3d8094e7b97ac81fab1b2479"
+checksum = "31e90486d279d9ed747967bb693184d1972924ac5b6538597642fe9f3814117f"
 dependencies = [
  "bech32",
  "ootle-network",
@@ -6070,9 +6070,9 @@ dependencies = [
 
 [[package]]
 name = "tari_ootle_common_types"
-version = "0.57.0"
+version = "0.58.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ecabac5be4b8ab7a54deb114f814dc0b68798d86bc41014d93989f517746308"
+checksum = "96ae153616800ee92a33076bfac18462b46368e4191d769f88603b02f875eddc"
 dependencies = [
  "blake2 0.10.6",
  "borsh",
@@ -6099,9 +6099,9 @@ dependencies = [
 
 [[package]]
 name = "tari_ootle_light_client"
-version = "0.11.0"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b503d43fb9b4715bf55cd00e48b3115d05255c749ee4a9be53b30a82626c0dea"
+checksum = "da5f5b56ed2df5f30b21c32e368f3ddb73853f548e94995d7a06b463ded448d4"
 dependencies = [
  "ootle-network",
  "serde",
@@ -6119,7 +6119,7 @@ dependencies = [
 
 [[package]]
 name = "tari_ootle_publish_lib"
-version = "0.38.0"
+version = "0.39.0"
 dependencies = [
  "hickory-proto",
  "ootle_serde",
@@ -6155,9 +6155,9 @@ dependencies = [
 
 [[package]]
 name = "tari_ootle_storage"
-version = "0.57.0"
+version = "0.58.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e3bda32c573a04432396a1acea847d790ce14b426bdb25b305e9f9f89d446e0"
+checksum = "0cf963fa77d79a023d38cc327a319b06b0e25681db3e1e79478d9576189464d5"
 dependencies = [
  "anyhow",
  "bitflags 2.13.2",
@@ -6204,9 +6204,9 @@ dependencies = [
 
 [[package]]
 name = "tari_ootle_transaction"
-version = "0.57.0"
+version = "0.58.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3599cbdfa4a8157c894a7c72c04f7e7e4ea39ccd8f34c45c4b4775862e1d2f76"
+checksum = "f5641bb27afc010a020a485a7e3b12f3ed5d64cc18c2142a83b3044718003b42"
 dependencies = [
  "borsh",
  "hex",
@@ -6229,9 +6229,9 @@ dependencies = [
 
 [[package]]
 name = "tari_ootle_wallet_crypto"
-version = "0.58.0"
+version = "0.59.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dd85e05531bde046b93bf2a4ceb793f675a01db65b49d80441c971c6484bca0e"
+checksum = "f9b6c80bf9c1bbbf83661ca850e48916fe139bb9a1e3b83a6b162b70e3228d90"
 dependencies = [
  "argon2 0.5.3",
  "blake2 0.10.6",
@@ -6258,9 +6258,9 @@ dependencies = [
 
 [[package]]
 name = "tari_ootle_wallet_sdk"
-version = "0.59.0"
+version = "0.60.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6cf1f9efde2a1f732a124477b1d03e63890a5abe607813691ce0f74276e34a09"
+checksum = "7b169bb00d37b2be03b2db8663266a707fb78bea1974bcb2abf69ffe477ddb31"
 dependencies = [
  "anyhow",
  "futures",
@@ -6295,9 +6295,9 @@ dependencies = [
 
 [[package]]
 name = "tari_ootle_walletd_client"
-version = "0.59.0"
+version = "0.60.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e9a7a461f6e597b8cfe686b1a7a4c91a975e34049323316f087597cf3c0ee0a"
+checksum = "5f4572a5af521e55498a06061121c8ef691a47a3cbd5b79f40fab0d02441b959"
 dependencies = [
  "hex",
  "ootle_serde",
@@ -6358,9 +6358,9 @@ dependencies = [
 
 [[package]]
 name = "tari_state_tree"
-version = "0.57.0"
+version = "0.58.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7fb49b3949ee0610e5be0c7c9c204e8aac371ef4c5a6afa00653cda5d707d735"
+checksum = "987d5ceb7c7613cfe83fca7f629c9222d105500e6504b65e001b81c0b87432d8"
 dependencies = [
  "borsh",
  "log",
@@ -6430,9 +6430,9 @@ dependencies = [
 
 [[package]]
 name = "tari_template_macros"
-version = "0.29.1"
+version = "0.29.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d58950efb05854dd4e4d10b87249d62f5ccf3a993745a60816dc5dbf3835bdc"
+checksum = "971d9f8918e622d30d11741526d7a36b05ee75137ae78bc0b20c44ad06c5d4e8"
 dependencies = [
  "proc-macro2",
  "quote",
