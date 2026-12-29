@@ -85,93 +85,6 @@ pub fn config_override_parser(config_override: &str) -> Result<ConfigOverride, S
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn override_parser_accepts_nested_network_keys() {
-        let ov = config_override_parser("networks.esmeralda.wallet-daemon-url=http://localhost:5100/")
-            .expect("nested network key should parse");
-        assert_eq!(ov.key, "networks.esmeralda.wallet-daemon-url");
-        assert_eq!(ov.value, "http://localhost:5100/");
-    }
-
-    #[test]
-    fn override_parser_rejects_unknown_network() {
-        assert!(config_override_parser("networks.bogus.wallet-daemon-url=http://x").is_err());
-    }
-
-    #[test]
-    fn override_parser_rejects_unknown_field() {
-        assert!(config_override_parser("networks.esmeralda.bogus=http://x").is_err());
-    }
-
-    #[test]
-    fn override_parser_keeps_value_with_equals() {
-        let ov = config_override_parser("default_account=acc=ount").expect("split_once should keep tail intact");
-        assert_eq!(ov.value, "acc=ount");
-    }
-
-    use anyhow::Context;
-    use tari_ootle_publish_lib::walletd_client::error::WalletDaemonClientError;
-
-    fn unauthorized_error() -> anyhow::Error {
-        // Mirror the real flow: a wallet daemon 401 wrapped in PublisherError, then
-        // given anyhow context by a handler.
-        let inner = PublisherError::WalletDaemonClient(WalletDaemonClientError::Unauthorized {
-            message: "token rejected".to_string(),
-        });
-        Err::<(), _>(inner)
-            .context("Failed to connect to the wallet")
-            .unwrap_err()
-    }
-
-    #[test]
-    fn appends_setup_help_on_unauthorized_without_key() {
-        let augmented = explain_wallet_daemon_auth_error(unauthorized_error(), false);
-        let msg = format!("{augmented:#}");
-        assert!(msg.contains("no API key was provided"), "got: {msg}");
-        assert!(msg.contains("TARI_WALLET_DAEMON_API_KEY"), "got: {msg}");
-    }
-
-    #[test]
-    fn appends_rejected_help_on_unauthorized_with_key() {
-        let augmented = explain_wallet_daemon_auth_error(unauthorized_error(), true);
-        let msg = format!("{augmented:#}");
-        assert!(msg.contains("rejected the provided API key"), "got: {msg}");
-    }
-
-    #[test]
-    fn skill_doc_has_frontmatter() {
-        // Agents load the doc as a skill file, which must start with a name/description block.
-        assert!(SKILL.starts_with("---\nname: tari-cli\n"), "missing skill frontmatter");
-        assert!(SKILL.contains("\ndescription: "), "missing skill description");
-    }
-
-    #[test]
-    fn skill_doc_documents_every_command() {
-        use clap::CommandFactory;
-
-        for command in Cli::command().get_subcommands() {
-            let name = command.get_name();
-            assert!(
-                SKILL.contains(&format!("`tari {name}")),
-                "`{name}` is missing from crates/cli/src/cli/skill.md — document it so agents know it exists"
-            );
-        }
-    }
-
-    #[test]
-    fn leaves_non_auth_errors_untouched() {
-        let original = anyhow!("some unrelated failure");
-        let augmented = explain_wallet_daemon_auth_error(original, false);
-        let msg = format!("{augmented:#}");
-        assert_eq!(msg, "some unrelated failure");
-        assert!(!msg.contains("API key"));
-    }
-}
-
 pub fn project_name_parser(project_name: &str) -> Result<String, String> {
     Ok(project_name.to_case(Case::Snake))
 }
@@ -491,5 +404,92 @@ impl Cli {
             Command::Create { args } => create::handle(config, template_repo.local_folder().clone(), args).await,
             _ => unreachable!(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn override_parser_accepts_nested_network_keys() {
+        let ov = config_override_parser("networks.esmeralda.wallet-daemon-url=http://localhost:5100/")
+            .expect("nested network key should parse");
+        assert_eq!(ov.key, "networks.esmeralda.wallet-daemon-url");
+        assert_eq!(ov.value, "http://localhost:5100/");
+    }
+
+    #[test]
+    fn override_parser_rejects_unknown_network() {
+        assert!(config_override_parser("networks.bogus.wallet-daemon-url=http://x").is_err());
+    }
+
+    #[test]
+    fn override_parser_rejects_unknown_field() {
+        assert!(config_override_parser("networks.esmeralda.bogus=http://x").is_err());
+    }
+
+    #[test]
+    fn override_parser_keeps_value_with_equals() {
+        let ov = config_override_parser("default_account=acc=ount").expect("split_once should keep tail intact");
+        assert_eq!(ov.value, "acc=ount");
+    }
+
+    use anyhow::Context;
+    use tari_ootle_publish_lib::walletd_client::error::WalletDaemonClientError;
+
+    fn unauthorized_error() -> anyhow::Error {
+        // Mirror the real flow: a wallet daemon 401 wrapped in PublisherError, then
+        // given anyhow context by a handler.
+        let inner = PublisherError::WalletDaemonClient(WalletDaemonClientError::Unauthorized {
+            message: "token rejected".to_string(),
+        });
+        Err::<(), _>(inner)
+            .context("Failed to connect to the wallet")
+            .unwrap_err()
+    }
+
+    #[test]
+    fn appends_setup_help_on_unauthorized_without_key() {
+        let augmented = explain_wallet_daemon_auth_error(unauthorized_error(), false);
+        let msg = format!("{augmented:#}");
+        assert!(msg.contains("no API key was provided"), "got: {msg}");
+        assert!(msg.contains("TARI_WALLET_DAEMON_API_KEY"), "got: {msg}");
+    }
+
+    #[test]
+    fn appends_rejected_help_on_unauthorized_with_key() {
+        let augmented = explain_wallet_daemon_auth_error(unauthorized_error(), true);
+        let msg = format!("{augmented:#}");
+        assert!(msg.contains("rejected the provided API key"), "got: {msg}");
+    }
+
+    #[test]
+    fn skill_doc_has_frontmatter() {
+        // Agents load the doc as a skill file, which must start with a name/description block.
+        assert!(SKILL.starts_with("---\nname: tari-cli\n"), "missing skill frontmatter");
+        assert!(SKILL.contains("\ndescription: "), "missing skill description");
+    }
+
+    #[test]
+    fn skill_doc_documents_every_command() {
+        use clap::CommandFactory;
+
+        for command in Cli::command().get_subcommands() {
+            let name = command.get_name();
+            assert!(
+                SKILL.contains(&format!("`tari {name}")),
+                "`{name}` is missing from crates/cli/src/cli/skill.md — document it so agents know it exists"
+            );
+        }
+    }
+
+    #[test]
+    fn leaves_non_auth_errors_untouched() {
+        let original = anyhow!("some unrelated failure");
+        let augmented = explain_wallet_daemon_auth_error(original, false);
+        let msg = format!("{augmented:#}");
+        assert_eq!(msg, "some unrelated failure");
+        assert!(!msg.contains("API key"));
     }
 }
