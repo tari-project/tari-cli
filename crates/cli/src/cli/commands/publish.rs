@@ -125,10 +125,18 @@ pub async fn handle(
     crate::cli::commands::template::publish::handle(config, network_override, api_key, template_args).await
 }
 
-const WALLET_DAEMON_API_KEY_ENV: &str = "TARI_WALLET_DAEMON_API_KEY";
+pub(crate) const WALLET_DAEMON_API_KEY_ENV: &str = "TARI_WALLET_DAEMON_API_KEY";
+
+/// Creates a `cargo` command with wallet credentials scrubbed from its environment so untrusted
+/// template build scripts, proc-macros, and `.cargo/config.toml` wrappers cannot read them.
+pub(crate) fn cargo_command() -> Command {
+    let mut cmd = Command::new("cargo");
+    cmd.env_remove(WALLET_DAEMON_API_KEY_ENV);
+    cmd
+}
 
 async fn build_project(dir: &Path, name: &str, optimize: bool) -> anyhow::Result<PathBuf> {
-    let mut cmd = Command::new("cargo");
+    let mut cmd = cargo_command();
     cmd.arg("build").arg("--target=wasm32-unknown-unknown").arg("--release");
 
     if optimize {
@@ -137,11 +145,7 @@ async fn build_project(dir: &Path, name: &str, optimize: bool) -> anyhow::Result
         }
     }
 
-    // Build scripts in the project are untrusted; don't hand them the wallet API key.
-    cmd.env_remove(WALLET_DAEMON_API_KEY_ENV)
-        .current_dir(dir)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+    cmd.current_dir(dir).stdout(Stdio::piped()).stderr(Stdio::piped());
 
     let process = cmd.spawn()?;
 
@@ -187,7 +191,7 @@ async fn find_build_dir(dir: &Path) -> anyhow::Result<PathBuf> {
 }
 
 async fn cargo_metadata_dir(dir: &Path, key: &str) -> anyhow::Result<PathBuf> {
-    let output = Command::new("cargo")
+    let output = cargo_command()
         .args(["metadata", "--format-version=1", "--no-deps"])
         .current_dir(dir)
         .stdout(Stdio::piped())
@@ -448,5 +452,18 @@ mod wallet_daemon_url_tests {
         for u in ["http://10.0.0.1/", "http://localhost.attacker.example/"] {
             assert!(!is_loopback_url(&url::Url::parse(u).unwrap()), "{u}");
         }
+    }
+
+    #[test]
+    fn cargo_command_removes_wallet_daemon_api_key() {
+        let cmd = cargo_command();
+        let removed = cmd
+            .as_std()
+            .get_envs()
+            .any(|(k, v)| k == WALLET_DAEMON_API_KEY_ENV && v.is_none());
+        assert!(
+            removed,
+            "{WALLET_DAEMON_API_KEY_ENV} must be scrubbed from cargo child processes"
+        );
     }
 }
